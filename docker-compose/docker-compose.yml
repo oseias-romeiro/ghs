@@ -3,7 +3,10 @@ name: "gse"
 
 services:
   gse-database:
-    image: mysql:8.3.0
+    image: mysql:8.1
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
     container_name: gse-database
     restart: "always"
     volumes:
@@ -91,10 +94,11 @@ services:
       LOGGING_CONFIG: classpath:logback.prod.xml
       SPRING_DATASOURCE_URL: jdbc:mysql://gse-database:3306/gse?serverTimezone=UTC&useLegacyDatetimeCode=false&useUnicode=yes&characterEncoding=UTF-8
       SPRING_FLYWAY_ENABLED: "false"
-      GHS_CRAWLER_ENABLED: "false"
-      GHS_ANALYSIS_ENABLED: "false"
+      GHS_CRAWLER_ENABLED: "true"
+      GHS_ANALYSIS_ENABLED: "true"
       GHS_CLEANUP_ENABLED: "false"
-      GHS_GITHUB_TOKENS:
+      GHS_GITHUB_TOKENS: #add your GitHub token here
+      MANAGEMENT_HEALTH_GITHUBAPI_ENABLED: "false"
     ports: ["48001:8080"]
     deploy:
       restart_policy:
@@ -124,9 +128,9 @@ services:
       restart_policy:
         condition: on-failure
         max_attempts: 5
-    depends_on:
-      gse-server:
-        condition: service_healthy
+    # depends_on:
+    #   gse-server:
+    #     condition: service_healthy
     labels:
       - "com.centurylinklabs.watchtower.scope=ghs"
     networks:
@@ -144,9 +148,9 @@ services:
       WATCHTOWER_SCHEDULE: "0 0 */6 * * *"
       WATCHTOWER_LOG_LEVEL: "debug"
       WATCHTOWER_INCLUDE_STOPPED: true
-    depends_on:
-      gse-website:
-        condition: service_healthy
+    # depends_on:
+    #   gse-website:
+    #     condition: service_healthy
     labels:
       - "com.centurylinklabs.watchtower.scope=ghs"
     networks:
